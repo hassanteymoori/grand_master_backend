@@ -1,9 +1,11 @@
-from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from core.config import settings
-from db.database import Base, engine
-from api import auth_routes, user_routes
+from app.core.config import settings
+from fastapi import FastAPI
+from app.db.base import Base
+from app.db.session import engine
+from app.api.routes import auth, user
 
+Base.metadata.create_all(bind=engine)
 app = FastAPI(
     title='grant spider backend api',
     description='this will be the backend api for the grant spider project',
@@ -21,16 +23,16 @@ app.add_middleware(
     #TODO: for production we have to limit this a bit
 )
 
-Base.metadata.create_all(bind=engine)
-app.include_router(auth_routes.router, prefix=settings.API_PREFIX)
-app.include_router(user_routes.router, prefix=settings.API_PREFIX)
+
+app.include_router(auth.router, prefix=settings.API_PREFIX)
+app.include_router(user.router, prefix=settings.API_PREFIX)
 
 if __name__ == '__main__':
     # uvicorn web-server
     import uvicorn
     uvicorn.run(
-        app='main:app',
-        host='0.0.0.0',
+        app='app.main:app',
+        host='localhost',
         port=8000,
         reload=True,
     )
